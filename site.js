@@ -19,19 +19,24 @@ function highlight() {
 }
 window.addEventListener('scroll',highlight,{passive:true})
 highlight()
-function toCents(value) {
-  const match = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(value.trim())
-  return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null
-}
 
-function invoiceDecision(items, extractedTotal) {
-  const charges = items.map(toCents)
-  const total = toCents(extractedTotal)
-  if (charges.includes(null) || total === null) return {route: 'review', reason: 'unreadable'}
-  const subtotal = charges.reduce((sum, amount) => sum + amount, 0)
-  const delta = total - subtotal
-  return {route: delta === 0 ? 'record' : 'review', subtotal, delta}
+const booking = document.querySelector('#booking-demo')
+const conflict = booking.querySelector('input')
+const times = [...booking.querySelectorAll('button')]
+function renderBooking() {
+  const chosen = times.find(button => button.getAttribute('aria-pressed') === 'true')
+  const time = chosen.textContent
+  const alternatives = times.filter(button => button !== chosen).map(button => button.textContent)
+  booking.querySelector('output').textContent = conflict.checked
+    ? 'Friday at ' + time + ' is taken. Keep the first booking and offer ' + alternatives.join(' or ') + ' instead.'
+    : 'Friday at ' + time + ' is available. Book the visit and send a confirmation.'
 }
+times.forEach(button => button.onclick = () => {
+  times.forEach(slot => slot.setAttribute('aria-pressed', String(slot === button)))
+  renderBooking()
+})
+conflict.addEventListener('change', renderBooking)
+renderBooking()
 
 function orderDecision(events) {
   const seen = new Set()
@@ -43,36 +48,6 @@ function orderDecision(events) {
   }
   return {actions, ignored: events.length - seen.size}
 }
-
-const money = cents => (cents / 100).toLocaleString('en-US', {
-  style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0
-})
-
-const invoice = document.querySelector('#invoice-demo')
-const field = invoice.querySelector('input')
-function renderInvoice() {
-  const result = invoiceDecision(['120', '80'], field.value)
-  const output = invoice.querySelector('output')
-  invoice.querySelectorAll('button').forEach(item =>
-    item.setAttribute('aria-pressed', String(item.dataset.total === field.value.trim()))
-  )
-  if (result.reason === 'unreadable') {
-    output.textContent = field.value.trim()
-      ? 'Review in Slack. Enter a non-negative amount with up to two decimal places.'
-      : 'Review in Slack. A person needs to check the missing total on the original invoice.'
-  } else if (result.route === 'record') {
-    output.textContent = 'Record the invoice. The total matches the ' + money(result.subtotal) + ' subtotal.'
-  } else {
-    output.textContent = 'Review in Slack. The invoice is ' + money(Math.abs(result.delta)) +
-      (result.delta > 0 ? ' above ' : ' below ') + 'the ' + money(result.subtotal) + ' subtotal.'
-  }
-}
-invoice.querySelectorAll('button').forEach(item => item.onclick = () => {
-  field.value = item.dataset.total
-  renderInvoice()
-})
-field.addEventListener('input', renderInvoice)
-renderInvoice()
 
 const order = document.querySelector('#order-demo')
 const replay = order.querySelector('input')
@@ -98,10 +73,11 @@ renderOrder()
 
 const more = document.getElementById('more-projects')
 const loadProjects = document.getElementById('load-projects')
+const extraProjectCount = more.querySelectorAll('article').length
 function showExtraProjects(show) {
   more.hidden = !show
   loadProjects.setAttribute('aria-expanded', String(show))
-  loadProjects.textContent = show ? 'Show fewer projects' : 'Load 5 more projects'
+  loadProjects.textContent = show ? 'Show fewer projects' : `Load ${extraProjectCount} more projects`
 }
 loadProjects.addEventListener('click', () => {
   showExtraProjects(more.hidden)
