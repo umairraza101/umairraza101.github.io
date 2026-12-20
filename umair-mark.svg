@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Umair Raza</title>
+  <rect width="64" height="64" rx="14" fill="#142320"/>
+  <g transform="translate(10 14) skewX(-10)">
+    <path fill="#f8f8f1" d="M2 0h9v21a6.5 6.5 0 0 0 13 0V0h9v21a15.5 15.5 0 0 1-31 0Z"/>
+    <path fill="#f27548" d="M36 0h7.5a12.5 12.5 0 0 1 4 24.34L57 36H45.5L35 22.5V17h8a4.5 4.5 0 0 0 0-9h-7Z"/>
+  </g>
+</svg>
